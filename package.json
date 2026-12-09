@@ -2,7 +2,26 @@
   "name": "starter",
   "version": "0.0.0",
   "private": true,
-  "description": "The generic Famiglio starter: a language-neutral repository template.",
+  "description": "Language-neutral Famiglio repository template with baseline files, linting, formatting, commit hooks, CI workflows, and agent standards.",
+  "keywords": [
+    "ai-agents",
+    "coderabbit",
+    "commitlint",
+    "conventional-commits",
+    "cspell",
+    "developer-experience",
+    "editorconfig",
+    "eslint",
+    "famiglio",
+    "github-actions",
+    "github-template",
+    "lefthook",
+    "prettier",
+    "renovate",
+    "repository-template",
+    "starter",
+    "template"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/famiglio/starter.git"
