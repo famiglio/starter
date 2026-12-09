@@ -1,3 +1,28 @@
 # starter
 
-The generic Famiglio starter template.
+The generic Famiglio starter: a language-neutral repository template with the
+baseline files, the editor settings, the commit and formatting checks, the CI
+workflows and the agent files of the
+[Famiglio standards](https://github.com/famiglio/rede).
+
+Use it for a project that none of the other starters fits. For a TypeScript
+package, a monorepo or a Next.js app, start from the matching starter instead.
+
+## Create a repository from it
+
+```sh
+gh repo create <owner>/<name> --template famiglio/starter --private --clone
+cd <name>
+```
+
+Then replace the name, the description and the license holder in this README,
+`LICENSE` and `SECURITY.md`, and add the tools of your language.
+
+## Contributing
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems as
+[SECURITY.md](SECURITY.md) says.
+
+## License
+
+[MIT](LICENSE)
