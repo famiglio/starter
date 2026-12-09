@@ -18,6 +18,24 @@ cd <name>
 Then replace the name, the description and the license holder in this README,
 `LICENSE` and `SECURITY.md`, and add the tools of your language.
 
+## Prerequisites
+
+- Git and the [GitHub CLI](https://cli.github.com/)
+- Node.js, the version in [`.nvmrc`](.nvmrc)
+- [pnpm](https://pnpm.io/), the version in the `packageManager` field of
+  [`package.json`](package.json)
+
+The Node.js tools check the formatting, the spelling and the commit messages
+of the whole repository, whatever language the project is written in.
+
+## Set up
+
+```sh
+gh repo clone famiglio/starter
+cd starter
+pnpm install
+```
+
 ## Contributing
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems as
