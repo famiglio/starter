@@ -50,7 +50,7 @@ jobs:
         run: pnpm audit:dependencies
 
       - name: Lint
-        run: pnpm run .eslint .
+        run: pnpm exec eslint --no-warn-ignored .
 
       - name: Format
         run: pnpm fmt:check
