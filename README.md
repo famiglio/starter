@@ -36,6 +36,19 @@ cd starter
 pnpm install
 ```
 
+## Checks
+
+| Command               | What it does                        |
+| --------------------- | ----------------------------------- |
+| `pnpm lint+fmt:check` | Every check, without changing files |
+| `pnpm lint+fmt:fix`   | Fixes what the tools can fix        |
+| `pnpm lint:spelling`  | Checks the spelling with CSpell     |
+| `pnpm fmt:check`      | Checks the formatting with Prettier |
+| `pnpm fmt:fix`        | Formats the files with Prettier     |
+
+The template has no tests: it holds no source code. Add a `test` script with
+the tools of your language.
+
 ## Contributing
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems as

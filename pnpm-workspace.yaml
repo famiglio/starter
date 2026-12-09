@@ -1,2 +1,6 @@
 minimumReleaseAgeExclude:
   - '@famiglio/*'
+
+publicHoistPattern:
+  - '*prettier-plugin-*'
+  - '@prettier/plugin-*'

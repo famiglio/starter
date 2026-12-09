@@ -7,6 +7,17 @@ version. People and AI agents follow the same steps.
 By taking part, you agree to follow the [code of conduct](CODE_OF_CONDUCT.md).
 Report security problems privately, as [SECURITY.md](SECURITY.md) says.
 
+## Set up
+
+You need Git, the [GitHub CLI](https://cli.github.com/), the Node.js version
+in [`.nvmrc`](.nvmrc), and pnpm. Then run `pnpm install`.
+
+## Check
+
+Run `pnpm lint+fmt:check` before you push, and `pnpm lint+fmt:fix` to fix
+what the tools can fix. Say which checks you ran in the pull request, and
+never write that a check passed when it did not run.
+
 ## Start from an issue
 
 Every change starts from a GitHub issue:

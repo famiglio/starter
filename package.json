@@ -9,7 +9,25 @@
   },
   "license": "MIT",
   "type": "module",
-  "scripts": {},
+  "scripts": {
+    ".cspell": "cspell --no-progress --no-summary --validate-directives --show-suggestions",
+    ".prettier": "prettier --ignore-unknown",
+    "fmt:check": "pnpm run .prettier --check .",
+    "fmt:fix": "pnpm run .prettier --write .",
+    "lint:check": "pnpm run lint:spelling",
+    "lint:fix": "echo \"No lint fixer: CSpell only reports, so fix the spelling by hand.\"",
+    "lint:spelling": "pnpm run .cspell .",
+    "lint+fmt:check": "pnpm run lint:check && pnpm run fmt:check",
+    "lint+fmt:fix": "pnpm run lint:fix && pnpm run fmt:fix"
+  },
+  "devDependencies": {
+    "@famiglio/cspell-config": "^4.0.0",
+    "@famiglio/editorconfig": "^4.0.0",
+    "@famiglio/prettier-config": "^4.0.0",
+    "@famiglio/vscode-config": "^4.0.0",
+    "cspell": "^10.7.0",
+    "prettier": "^3.10.2"
+  },
   "packageManager": "pnpm@12.28.0",
   "engines": {
     "node": ">=26"
@@ -20,9 +38,5 @@
       "version": "12.28.0",
       "onFail": "download"
     }
-  },
-  "devDependencies": {
-    "@famiglio/editorconfig": "^4.0.0",
-    "@famiglio/vscode-config": "^4.0.0"
   }
 }
