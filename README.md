@@ -42,13 +42,17 @@ to write a commit message with a prompt.
 
 ## Checks
 
-| Command               | What it does                        |
-| --------------------- | ----------------------------------- |
-| `pnpm lint+fmt:check` | Every check, without changing files |
-| `pnpm lint+fmt:fix`   | Fixes what the tools can fix        |
-| `pnpm lint:spelling`  | Checks the spelling with CSpell     |
-| `pnpm fmt:check`      | Checks the formatting with Prettier |
-| `pnpm fmt:fix`        | Formats the files with Prettier     |
+| Command                   | What it does                        |
+| ------------------------- | ----------------------------------- |
+| `pnpm lint+fmt:check`     | Every check, without changing files |
+| `pnpm lint+fmt:fix`       | Fixes what the tools can fix        |
+| `pnpm lint:spelling`      | Checks the spelling with CSpell     |
+| `pnpm fmt:check`          | Checks the formatting with Prettier |
+| `pnpm fmt:fix`            | Formats the files with Prettier     |
+| `pnpm audit:dependencies` | Reports high-severity advisories    |
+
+CI runs the same checks on every pull request and push to `main`, with the
+pull request title and the workflows, in [`.github/workflows/`](.github/workflows/).
 
 The template has no tests: it holds no source code. Add a `test` script with
 the tools of your language.
