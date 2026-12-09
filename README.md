@@ -36,8 +36,8 @@ cd starter
 pnpm install
 ```
 
-`pnpm install` also installs the Git hooks: they format and spell-check the
-staged files, and check the commit message with Commitlint. Run `pnpm commit`
+`pnpm install` also installs the Git hooks: they lint, format and
+spell-check the staged files, and check the commit message with Commitlint. Run `pnpm commit`
 to write a commit message with a prompt.
 
 ## Checks
@@ -46,6 +46,8 @@ to write a commit message with a prompt.
 | ------------------------- | ----------------------------------- |
 | `pnpm lint+fmt:check`     | Every check, without changing files |
 | `pnpm lint+fmt:fix`       | Fixes what the tools can fix        |
+| `pnpm lint:check`         | Lints with ESLint and CSpell        |
+| `pnpm lint:fix`           | Fixes what ESLint can fix           |
 | `pnpm lint:spelling`      | Checks the spelling with CSpell     |
 | `pnpm fmt:check`          | Checks the formatting with Prettier |
 | `pnpm fmt:fix`            | Formats the files with Prettier     |
@@ -54,8 +56,11 @@ to write a commit message with a prompt.
 CI runs the same checks on every pull request and push to `main`, with the
 pull request title and the workflows, in [`.github/workflows/`](.github/workflows/).
 
-The template has no tests: it holds no source code. Add a `test` script with
-the tools of your language.
+ESLint lints Markdown, JSON, JSONC, JSON5, CSS, shell scripts, JavaScript and
+TypeScript, with the `recommended` configuration of `@famiglio/eslint-plugin`.
+
+The template has no tests: it holds no application code. Add a `test` script
+with the tools of your language.
 
 ## Repository settings
 

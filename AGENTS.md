@@ -21,8 +21,10 @@ The standards are in [`docs/standards/`](docs/standards/README.md). Read
 | Check   | `pnpm lint+fmt:check` |
 | Commit  | `pnpm commit`         |
 
-- The template has no source code and no tests. A project created from it
-  adds the tools of its language, and a `test` script.
+- The template has no application code and no tests. A project created
+  from it adds the tools of its language, and a `test` script.
+- ESLint lints Markdown, JSON, JSONC, JSON5, CSS, shell scripts, JavaScript
+  and TypeScript: run `pnpm lint:fix` after editing any of them.
 - Never run `pnpm commit` from an agent: it waits for answers. Write the
   message and run `git commit`, which checks it with Commitlint.
 

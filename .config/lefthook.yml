@@ -7,10 +7,13 @@
 assert_lefthook_installed: true
 
 # Fix and check the staged files before each commit. The jobs run in order so
-# that spelling is checked after Prettier formats the files.
+# that Prettier formats what ESLint fixed, and spelling is checked last.
 pre-commit:
   piped: true
   jobs:
+    - name: 'lint:fix'
+      run: 'pnpm exec eslint --no-warn-ignored --fix {staged_files}'
+      stage_fixed: true
     - name: 'fmt:fix'
       run: 'pnpm exec prettier --ignore-unknown --write {staged_files}'
       # Prettier refuses a symlink given by name.

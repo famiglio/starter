@@ -11,7 +11,7 @@ Report security problems privately, as [SECURITY.md](SECURITY.md) says.
 
 You need Git, the [GitHub CLI](https://cli.github.com/), the Node.js version
 in [`.nvmrc`](.nvmrc), and pnpm. Then run `pnpm install`: it also installs
-the Git hooks, which format and spell-check the staged files and check the
+the Git hooks, which lint, format and spell-check the staged files and check the
 commit message.
 
 ## Check

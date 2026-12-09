@@ -44,10 +44,13 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       # One step per check, so the failing one is clear (CI-4). The template
-      # has no source code, so there is no lint, type check or test step: a
-      # project created from it adds them with the scripts of its language.
+      # has no tests: a project created from it adds them with the scripts of
+      # its language.
       - name: Audit the dependencies
         run: pnpm audit:dependencies
+
+      - name: Lint
+        run: pnpm run .eslint .
 
       - name: Format
         run: pnpm fmt:check
