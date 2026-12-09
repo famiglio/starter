@@ -30,7 +30,7 @@
     "review:committed": "coderabbit review --committed",
     "review:uncommitted": "coderabbit review --uncommitted",
     "review:untracked": "coderabbit review --uncommitted --include-untracked",
-    "review:workspace": "coderabbit review --base-commit \"$(git rev-list --max-parents=0 HEAD)\"",
+    "review:workspace": "node scripts/review-workspace.ts",
     "validate:dependency-updates": "renovate-config-validator --strict",
     "validate:githooks": "lefthook validate"
   },
