@@ -46,17 +46,17 @@ jobs:
       # One step per check, so the failing one is clear (CI-4). The template
       # has no tests: a project created from it adds them with the scripts of
       # its language.
-      - name: Audit the dependencies
+      - name: Audit dependencies for high-severity advisories
         run: pnpm audit:dependencies
 
-      - name: Lint
+      - name: Lint code, Markdown, JSON and shell scripts with ESLint
         run: pnpm exec eslint --no-warn-ignored .
 
-      - name: Format
+      - name: Check formatting with Prettier
         run: pnpm fmt:check
 
-      - name: Spelling
+      - name: Check spelling with CSpell
         run: pnpm lint:spelling
 
-      - name: Git hooks
+      - name: Validate the Lefthook configuration
         run: pnpm validate:githooks
