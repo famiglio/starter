@@ -29,6 +29,10 @@ and `LICENSE`, replace the vulnerability-reporting URL in `SECURITY.md` and
 The Node.js tools check the formatting, the spelling and the commit messages
 of the whole repository, whatever language the project is written in.
 
+[Development tools](docs/development-tools.md) explains how to install the
+optional local CLIs (CodeRabbit, Renovate and Socket) and lists their scripts.
+[GitHub apps](docs/github-apps.md) lists the apps that run on pull requests.
+
 ## Set up
 
 ```sh
