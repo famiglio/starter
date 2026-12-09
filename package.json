@@ -12,6 +12,7 @@
   "scripts": {
     ".cspell": "cspell --no-progress --no-summary --validate-directives --show-suggestions",
     ".prettier": "prettier --ignore-unknown",
+    "apply:repository-settings": "node scripts/apply-repository-settings.ts",
     "audit:dependencies": "pnpm audit --audit-level=high",
     "commit": "czg",
     "fmt:check": "pnpm run .prettier --check .",

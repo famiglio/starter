@@ -57,6 +57,18 @@ pull request title and the workflows, in [`.github/workflows/`](.github/workflow
 The template has no tests: it holds no source code. Add a `test` script with
 the tools of your language.
 
+## Repository settings
+
+[`.github/rulesets/protect-default-branch.json`](.github/rulesets/protect-default-branch.json)
+protects `main`: pull requests only, squash merges, and the CI checks. An
+administrator applies it, with the merge options and the labels, from an
+up-to-date `main`:
+
+```sh
+pnpm apply:repository-settings --dry-run
+pnpm apply:repository-settings
+```
+
 ## Contributing
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems as
