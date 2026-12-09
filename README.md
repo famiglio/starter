@@ -36,6 +36,10 @@ cd starter
 pnpm install
 ```
 
+`pnpm install` also installs the Git hooks: they format and spell-check the
+staged files, and check the commit message with Commitlint. Run `pnpm commit`
+to write a commit message with a prompt.
+
 ## Checks
 
 | Command               | What it does                        |

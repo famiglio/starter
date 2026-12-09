@@ -10,7 +10,9 @@ Report security problems privately, as [SECURITY.md](SECURITY.md) says.
 ## Set up
 
 You need Git, the [GitHub CLI](https://cli.github.com/), the Node.js version
-in [`.nvmrc`](.nvmrc), and pnpm. Then run `pnpm install`.
+in [`.nvmrc`](.nvmrc), and pnpm. Then run `pnpm install`: it also installs
+the Git hooks, which format and spell-check the staged files and check the
+commit message.
 
 ## Check
 
@@ -33,7 +35,9 @@ Every change starts from a GitHub issue:
 - One logical change per commit, with the paths staged by name. Never skip
   the hooks.
 - Messages follow [Conventional Commits](https://www.conventionalcommits.org/),
-  such as `docs: add the setup guide`.
+  with the emoji of the type after the colon, such as
+  `docs: 📖 add the setup guide`. `pnpm commit` asks the questions and writes
+  the message, and a Git hook checks it with Commitlint.
 - Push after each issue, and tick it in the plan.
 
 ## Open a pull request

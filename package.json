@@ -12,20 +12,29 @@
   "scripts": {
     ".cspell": "cspell --no-progress --no-summary --validate-directives --show-suggestions",
     ".prettier": "prettier --ignore-unknown",
+    "commit": "czg",
     "fmt:check": "pnpm run .prettier --check .",
     "fmt:fix": "pnpm run .prettier --write .",
-    "lint:check": "pnpm run lint:spelling",
+    "lint:check": "pnpm run lint:spelling && pnpm run validate:githooks",
     "lint:fix": "echo \"No lint fixer: CSpell only reports, so fix the spelling by hand.\"",
     "lint:spelling": "pnpm run .cspell .",
     "lint+fmt:check": "pnpm run lint:check && pnpm run fmt:check",
-    "lint+fmt:fix": "pnpm run lint:fix && pnpm run fmt:fix"
+    "lint+fmt:fix": "pnpm run lint:fix && pnpm run fmt:fix",
+    "prepare": "lefthook install",
+    "validate:githooks": "lefthook validate"
   },
   "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@famiglio/commitlint-config": "^4.0.0",
     "@famiglio/cspell-config": "^4.0.0",
+    "@famiglio/cz-config": "^4.0.0",
     "@famiglio/editorconfig": "^4.0.0",
     "@famiglio/prettier-config": "^4.0.0",
     "@famiglio/vscode-config": "^4.0.0",
     "cspell": "^10.7.0",
+    "czg": "^1.14.1",
+    "lefthook": "^2.3.2",
     "prettier": "^3.10.2"
   },
   "packageManager": "pnpm@12.28.0",
