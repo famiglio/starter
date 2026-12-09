@@ -183,4 +183,25 @@ settings:
 
 importers:
 
-  .: {}
+  .:
+    devDependencies:
+      '@famiglio/editorconfig':
+        specifier: ^4.0.0
+        version: 4.0.0
+      '@famiglio/vscode-config':
+        specifier: ^4.0.0
+        version: 4.0.0
+
+packages:
+
+  '@famiglio/editorconfig@4.0.0':
+    resolution: {integrity: sha512-Rj7sL8w8KMR9Njbupdp60pb2umt5gdGjADXnUarZBSEVj0qst3ult5+pPsTk+EDJcYbIiv6TZSSYnuiBRUvb1Q==}
+
+  '@famiglio/vscode-config@4.0.0':
+    resolution: {integrity: sha512-hEGgqDqUyWGOJZKoJT4s7wV4haZD6QHvePq0tkuEQiU3CZ2FGF0UU87yLlPnDVH1tMGvqJFyeiCbQaS866vT7g==}
+
+snapshots:
+
+  '@famiglio/editorconfig@4.0.0': {}
+
+  '@famiglio/vscode-config@4.0.0': {}

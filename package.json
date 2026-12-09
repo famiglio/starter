@@ -20,5 +20,9 @@
       "version": "12.28.0",
       "onFail": "download"
     }
+  },
+  "devDependencies": {
+    "@famiglio/editorconfig": "^4.0.0",
+    "@famiglio/vscode-config": "^4.0.0"
   }
 }
