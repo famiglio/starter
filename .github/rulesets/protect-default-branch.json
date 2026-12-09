@@ -51,7 +51,7 @@
         "strict_required_status_checks_policy": false,
         "required_status_checks": [
           {
-            "context": "Code quality",
+            "context": "Code quality and tests",
             "integration_id": 15368
           },
           {

@@ -20,7 +20,7 @@ env:
 
 jobs:
   check:
-    name: Code quality
+    name: Code quality and tests
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -44,8 +44,8 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       # One step per check, so the failing one is clear (CI-4). The template
-      # has no tests: a project created from it adds them with the scripts of
-      # its language.
+      # has no tests: a project created from it adds them to this job, with
+      # the scripts of its language, so the required check keeps its name.
       - name: Audit dependencies for high-severity advisories
         run: pnpm audit:dependencies
 

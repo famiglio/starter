@@ -44,7 +44,7 @@ jobs:
       # Pull requests are squash-merged, so the title becomes the commit
       # message: check it with the same Commitlint configuration as the
       # commit-msg hook. The title goes through env, never into the script.
-      - name: Check the title with Commitlint
+      - name: Check the pull request title with Commitlint
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
         run: printf '%s\n' "${PR_TITLE}" | pnpm exec commitlint --verbose
