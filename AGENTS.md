@@ -33,8 +33,7 @@ The standards are in [`docs/standards/`](docs/standards/README.md). Read
 CSpell checks the spelling, with the project words in
 `.config/cspell/project-words.txt`.
 
-- Check the changed files:
-  `git diff --name-only --diff-filter=d HEAD | pnpm exec cspell --no-progress --no-must-find-files --file-list stdin`.
+- Check the spelling: `pnpm lint:spelling`.
 - Fix real misspellings first. Add project vocabulary to the project words,
   in alphabetical order, and never add a word only to make a check pass.
 

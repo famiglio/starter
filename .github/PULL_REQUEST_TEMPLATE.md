@@ -17,7 +17,7 @@ Closes #
 <!-- The checks you ran and their results. Name the checks you did not run, and why. Never write that a check passed if it did not run (PR-4). -->
 
 - [ ] `pnpm lint+fmt:check`
-- [ ] `pnpm test`
+- [ ] `pnpm test` (when the project has tests)
 
 ## Before review
 

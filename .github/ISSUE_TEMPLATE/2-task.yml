@@ -30,6 +30,6 @@ body:
     attributes:
       label: How to verify
       description: The commands or checks that show it is done.
-      placeholder: '`pnpm lint+fmt:check` and `pnpm test` pass.'
+      placeholder: '`pnpm lint+fmt:check` passes (and `pnpm test` when the project has tests).'
     validations:
       required: true

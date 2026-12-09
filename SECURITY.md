@@ -2,6 +2,8 @@
 
 ## Report a vulnerability
 
+<!-- When creating a repository from this template, replace the URL below with https://github.com/<owner>/<name>/security/advisories/new. -->
+
 Report a vulnerability privately, through
 [GitHub private vulnerability reporting](https://github.com/famiglio/starter/security/advisories/new).
 Do not open a public issue, pull request or discussion for it.

@@ -15,8 +15,9 @@ gh repo create <owner>/<name> --template famiglio/starter --private --clone
 cd <name>
 ```
 
-Then replace the name, the description and the license holder in this README,
-`LICENSE` and `SECURITY.md`, and add the tools of your language.
+Then replace the name, the description and the license holder in this README
+and `LICENSE`, replace the vulnerability-reporting URL in `SECURITY.md` and
+`.github/ISSUE_TEMPLATE/config.yml`, and add the tools of your language.
 
 ## Prerequisites
 

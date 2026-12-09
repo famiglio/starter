@@ -12,8 +12,9 @@
  * the configure-branch-ruleset skill can ship it alone. `--dry-run` shows the
  * changes, including the ruleset, without applying them (BP-8), and warns when
  * the permission or checkout would stop a real run. A real run stops
- * unless the checkout is the default branch, as it is on GitHub, so that an
- * old or unmerged ruleset file is never applied. Secret scanning and CodeQL
+ * unless the checkout is the default branch, as it is on GitHub, and reads
+ * the ruleset from that verified commit so that an old, unmerged or
+ * concurrently edited ruleset file is never applied. Secret scanning and CodeQL
  * need GitHub Advanced Security on a private repository, so they are
  * skipped there with a warning.
  */
@@ -31,7 +32,9 @@ export interface Ruleset {
   name: string;
   source_type?: string;
   target?: string;
-  conditions?: { ref_name?: { include?: string[] } };
+  conditions?: {
+    ref_name?: { include?: string[]; exclude?: string[] };
+  };
 }
 
 /**
@@ -201,59 +204,86 @@ function ghJson<T>(run: Gh, args: string[]): T {
 }
 
 /**
- * Finds the ruleset to update: the one with the name of the ruleset file, or
- * else one that already targets the default branch, so that the repository
- * keeps a single ruleset (BP-1).
+ * Finds the ruleset to update: one that matches the name of the ruleset file
+ * or targets the default branch (`~DEFAULT_BRANCH` or `refs/heads/<branch>`),
+ * so that the repository keeps a single ruleset (BP-1). Refuses to proceed
+ * when multiple rulesets match or when the matched ruleset covers refs outside
+ * the default branch.
  * @param run The runner of the GitHub CLI.
  * @param repo The repository, as `owner/name`.
  * @param name The name of the ruleset in the file.
+ * @param branch The default branch.
  * @returns The ruleset, or undefined when there is none.
  */
 export function findRuleset(
   run: Gh,
   repo: string,
   name: string,
+  branch: string,
 ): Ruleset | undefined {
-  const rulesets = ghJson<Ruleset[]>(run, [
+  const summaries = ghJson<Ruleset[]>(run, [
     'api',
     `repos/${repo}/rulesets?includes_parents=false`,
   ]).filter((ruleset) => ruleset.source_type === 'Repository');
-  const byName = rulesets.find(
-    (ruleset) => ruleset.name.toLowerCase() === name.toLowerCase(),
+  const rulesets = summaries.map((ruleset) =>
+    ghJson<Ruleset>(run, ['api', `repos/${repo}/rulesets/${ruleset.id}`]),
   );
-  return byName === undefined
-    ? rulesets
-        .map((ruleset) =>
-          ghJson<Ruleset>(run, ['api', `repos/${repo}/rulesets/${ruleset.id}`]),
-        )
-        .find(
-          (ruleset) =>
-            ruleset.target === 'branch' &&
-            ruleset.conditions?.ref_name?.include?.includes(
-              '~DEFAULT_BRANCH',
-            ) === true,
-        )
-    : byName;
+  const defaultBranchRefs = new Set([
+    '~DEFAULT_BRANCH',
+    `refs/heads/${branch}`,
+  ]);
+  const matches = rulesets.filter(
+    (ruleset) =>
+      ruleset.name.toLowerCase() === name.toLowerCase() ||
+      (ruleset.target === 'branch' &&
+        (ruleset.conditions?.ref_name?.include ?? []).some((ref) =>
+          defaultBranchRefs.has(ref),
+        )),
+  );
+  if (matches.length === 0) {
+    return undefined;
+  }
+  if (matches.length > 1) {
+    const list = matches
+      .map((ruleset) => `${ruleset.id} ("${ruleset.name}")`)
+      .join(', ');
+    throw new Error(
+      `Found multiple matching rulesets on ${repo}: ${list}. Merge or remove the duplicates in GitHub before running this script.`,
+    );
+  }
+  const [match] = matches;
+  const include = match.conditions?.ref_name?.include ?? [];
+  const exclude = match.conditions?.ref_name?.exclude ?? [];
+  const targetsOnlyDefaultBranch =
+    match.target === 'branch' &&
+    include.length > 0 &&
+    include.every((ref) => defaultBranchRefs.has(ref)) &&
+    exclude.length === 0;
+  if (!targetsOnlyDefaultBranch) {
+    throw new Error(
+      `Refusing to overwrite ruleset ${match.id} ("${match.name}") because its scope (target: ${match.target ?? 'unknown'}, include: ${include.join(', ') || 'none'}, exclude: ${exclude.join(', ') || 'none'}) extends beyond ${branch}.`,
+    );
+  }
+  return match;
 }
 
 /**
- * Checks that the local checkout holds what GitHub has on the default branch,
- * so that an old or unmerged ruleset file is never applied.
+ * Inspects the local checkout against the default branch on GitHub and
+ * returns the local HEAD commit alongside any checkout problems.
  * @param run The runner of the GitHub CLI.
  * @param runGit The runner of Git.
  * @param repo The repository, as `owner/name`.
  * @param branch The default branch.
  * @param rulesetFile The ruleset file to apply.
- * @returns One sentence per problem, or an empty list when the checkout is
- * up to date.
+ * @returns The local HEAD commit SHA and any checkout problems found.
  */
-export function checkCheckout(
+function inspectCheckout(
   run: Gh,
   runGit: Gh,
   repo: string,
   branch: string,
   rulesetFile: string,
-): string[] {
+): { commit: string; problems: string[] } {
   const problems: string[] = [];
   const current = runGit(['branch', '--show-current']);
   if (current !== branch) {
@@ -276,7 +306,56 @@ export function checkCheckout(
   if (runGit(['status', '--porcelain', '--', rulesetFile]) !== '') {
     problems.push('The ruleset file has uncommitted changes.');
   }
-  return problems;
+  return { commit: local, problems };
+}
+
+/**
+ * Checks that the local checkout holds what GitHub has on the default branch,
+ * so that an old or unmerged ruleset file is never applied.
+ * @param run The runner of the GitHub CLI.
+ * @param runGit The runner of Git.
+ * @param repo The repository, as `owner/name`.
+ * @param branch The default branch.
+ * @param rulesetFile The ruleset file to apply.
+ * @returns One sentence per problem, or an empty list when the checkout is
+ * up to date.
+ */
+export function checkCheckout(
+  run: Gh,
+  runGit: Gh,
+  repo: string,
+  branch: string,
+  rulesetFile: string,
+): string[] {
+  return inspectCheckout(run, runGit, repo, branch, rulesetFile).problems;
+}
+
+/**
+ * Reads the ruleset file contents directly from the verified Git commit so
+ * that working-tree edits made after preflight cannot change what is applied.
+ * @param runGit The runner of Git.
+ * @param commit The verified commit SHA.
+ * @param rulesetFile The ruleset file path.
+ * @returns The ruleset file contents at `commit`.
+ */
+function readRulesetFromCommit(
+  runGit: Gh,
+  commit: string,
+  rulesetFile: string,
+): string {
+  const repoRoot = runGit(['rev-parse', '--show-toplevel']);
+  const relative = path.relative(repoRoot, path.resolve(rulesetFile));
+  if (
+    relative === '' ||
+    relative.startsWith('..') ||
+    path.isAbsolute(relative)
+  ) {
+    throw new Error(
+      `Ruleset file "${rulesetFile}" is outside the repository root "${repoRoot}".`,
+    );
+  }
+  const gitPath = relative.split(path.sep).join('/');
+  return runGit(['show', `${commit}:${gitPath}`]);
 }
 
 /**
@@ -321,13 +400,54 @@ export function applySettings(options: SettingsOptions = {}): void {
     '--jq',
     '.defaultBranchRef.name',
   ]);
-  const problems = checkCheckout(run, runGit, repo, branch, rulesetFile);
+  const { commit, problems } = inspectCheckout(
+    run,
+    runGit,
+    repo,
+    branch,
+    rulesetFile,
+  );
   if (!isDryRun && problems.length > 0) {
     throw new Error([...problems, 'Nothing was changed.'].join('\n'));
   }
   for (const problem of problems) {
     warn(`${problem} A real run stops here.`);
   }
+
+  // Validate and resolve the ruleset before making any repository changes.
+  const rulesetText = isDryRun
+    ? readFileSync(rulesetFile, 'utf8')
+    : readRulesetFromCommit(runGit, commit, rulesetFile);
+  const parsedRuleset = JSON.parse(rulesetText) as { name?: unknown };
+  if (
+    typeof parsedRuleset.name !== 'string' ||
+    parsedRuleset.name.trim() === ''
+  ) {
+    throw new Error(
+      `Ruleset file "${rulesetFile}" must define a non-empty string "name".`,
+    );
+  }
+  const rulesetName = parsedRuleset.name;
+  let existing: Ruleset | undefined;
+  let shouldSkipRuleset = false;
+  try {
+    existing = findRuleset(run, repo, rulesetName, branch);
+  } catch (error) {
+    // GitHub answers 403 to the ruleset API on a private repository of a
+    // free plan. Keep the other settings instead of stopping halfway.
+    if (
+      error instanceof Error &&
+      error.message.includes('Upgrade to GitHub Pro')
+    ) {
+      warn(
+        `Skipped the ruleset: the plan of ${repo} does not allow rulesets on a private repository.`,
+      );
+      shouldSkipRuleset = true;
+    } else {
+      throw error;
+    }
+  }
+
   const prefix = isDryRun ? 'Would apply' : 'Applying';
 
   log(`${prefix} the merge options to ${repo}`);
@@ -430,27 +550,14 @@ export function applySettings(options: SettingsOptions = {}): void {
     }
   }
 
-  const rulesetText = readFileSync(rulesetFile, 'utf8');
-  const { name } = JSON.parse(rulesetText) as { name: string };
-  let existing: Ruleset | undefined;
-  try {
-    existing = findRuleset(run, repo, name);
-  } catch (error) {
-    // GitHub answers 403 to the ruleset API on a private repository of a
-    // free plan. Keep the other settings instead of stopping halfway.
-    if ((error as Error).message.includes('Upgrade to GitHub Pro')) {
-      warn(
-        `Skipped the ruleset: the plan of ${repo} does not allow rulesets on a private repository.`,
-      );
-      return;
-    }
-    throw error;
+  if (shouldSkipRuleset) {
+    return;
   }
 
   log(
     existing === undefined
-      ? `${prefix} the ruleset "${name}":`
-      : `${prefix} the ruleset "${name}" over ${existing.id} ("${existing.name}"):`,
+      ? `${prefix} the ruleset "${rulesetName}":`
+      : `${prefix} the ruleset "${rulesetName}" over ${existing.id} ("${existing.name}", target: ${existing.target ?? 'unknown'}, include: ${existing.conditions?.ref_name?.include?.join(', ') ?? 'none'}):`,
   );
   if (isDryRun) {
     log(rulesetText);
@@ -480,9 +587,21 @@ export function applySettings(options: SettingsOptions = {}): void {
   );
 
   log(`Done. The rules on ${branch}:`);
-  log(
-    run(['api', `repos/${repo}/rules/branches/${branch}`, '--jq', '.[].type']),
-  );
+  try {
+    log(
+      run([
+        'api',
+        `repos/${repo}/rules/branches/${branch}`,
+        '--jq',
+        '.[].type',
+      ]),
+    );
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    warn(
+      `Applied the ruleset, but could not read back the effective rules on ${branch}: ${message}`,
+    );
+  }
 }
 
 /**
